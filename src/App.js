@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Header from './components/Header';
 import Home from './components/Home';
@@ -11,9 +11,20 @@ import BusInfo from './components/BusInfo';
 import SearchBus from './components/SearchBus';
 import { BusProvider } from './context/BusContext';
 import { AuthProvider } from './context/AuthContext';
+import { validateFirebaseSetup, displayFirebaseStatus } from './utils/firebaseValidation';
 import './App.css';
 
 function App() {
+  useEffect(() => {
+    // Validate Firebase setup on app start
+    const checkFirebaseSetup = async () => {
+      const validation = await validateFirebaseSetup();
+      displayFirebaseStatus(validation);
+    };
+    
+    checkFirebaseSetup();
+  }, []);
+
   return (
     <AuthProvider>
       <BusProvider>

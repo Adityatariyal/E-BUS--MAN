@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { registerUser, loginUser } from '../services/firebaseAuth';
 
 function UserRegister() {
   const [formData, setFormData] = useState({
@@ -25,7 +26,7 @@ function UserRegister() {
     }
   };
 
-  const handleRegister = (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
     if (formData.password !== formData.confirmPassword) {
       setMessage('Passwords do not match!');
@@ -33,18 +34,43 @@ function UserRegister() {
       return;
     }
     
-    // Simulate registration
-    setMessage('User registered successfully!');
-    setMessageType('success');
-    setFormData({ firstName: '', lastName: '', email: '', password: '', confirmPassword: '' });
+    try {
+      const result = await registerUser(formData.email, formData.password, {
+        firstName: formData.firstName,
+        lastName: formData.lastName
+      });
+      
+      if (result.success) {
+        setMessage('User registered successfully!');
+        setMessageType('success');
+        setFormData({ firstName: '', lastName: '', email: '', password: '', confirmPassword: '' });
+      } else {
+        setMessage(result.error || 'Registration failed!');
+        setMessageType('error');
+      }
+    } catch (error) {
+      setMessage('Registration failed! Please try again.');
+      setMessageType('error');
+    }
   };
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    // Simulate login
-    setMessage('User logged in successfully!');
-    setMessageType('success');
-    setLoginData({ email: '', password: '' });
+    try {
+      const result = await loginUser(loginData.email, loginData.password);
+      
+      if (result.success) {
+        setMessage('User logged in successfully!');
+        setMessageType('success');
+        setLoginData({ email: '', password: '' });
+      } else {
+        setMessage(result.error || 'Login failed!');
+        setMessageType('error');
+      }
+    } catch (error) {
+      setMessage('Login failed! Please try again.');
+      setMessageType('error');
+    }
   };
 
   return (

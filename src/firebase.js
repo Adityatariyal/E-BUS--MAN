@@ -3,15 +3,36 @@ import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 
-// Your Firebase configuration
+// Firebase configuration using environment variables
 const firebaseConfig = {
-  apiKey: "your-api-key",
-  authDomain: "your-project-id.firebaseapp.com",
-  projectId: "your-project-id",
-  storageBucket: "your-project-id.appspot.com",
-  messagingSenderId: "your-messaging-sender-id",
-  appId: "your-app-id"
+  apiKey: process.env.REACT_APP_FIREBASE_API_KEY || "demo-api-key",
+  authDomain: process.env.REACT_APP_FIREBASE_AUTH_DOMAIN || "demo-project.firebaseapp.com",
+  projectId: process.env.REACT_APP_FIREBASE_PROJECT_ID || "demo-project",
+  storageBucket: process.env.REACT_APP_FIREBASE_STORAGE_BUCKET || "demo-project.appspot.com",
+  messagingSenderId: process.env.REACT_APP_FIREBASE_MESSAGING_SENDER_ID || "123456789",
+  appId: process.env.REACT_APP_FIREBASE_APP_ID || "1:123456789:web:demo123"
 };
+
+// Check if Firebase is properly configured
+const isFirebaseConfigured = () => {
+  const requiredKeys = [
+    'REACT_APP_FIREBASE_API_KEY',
+    'REACT_APP_FIREBASE_AUTH_DOMAIN',
+    'REACT_APP_FIREBASE_PROJECT_ID'
+  ];
+  
+  return requiredKeys.every(key => 
+    process.env[key] && 
+    !process.env[key].includes('your-') && 
+    !process.env[key].includes('demo-')
+  );
+};
+
+// Warn if Firebase is not configured
+if (!isFirebaseConfigured()) {
+  console.warn('⚠️ Firebase not configured! Using demo values.');
+  console.warn('📋 Please follow FIREBASE_SETUP.md to configure Firebase properly.');
+}
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
